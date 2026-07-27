@@ -1,0 +1,6 @@
+{
+  "name": "Silvers Bet",
+  "description": "Silvers Bet - Leading Sports Betting & Online Casino Platform with Admin Panel, Deposit Tracker, and User Ban System.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
