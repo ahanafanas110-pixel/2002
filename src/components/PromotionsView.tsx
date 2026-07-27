@@ -3,7 +3,7 @@ import { Flame, Zap, Gift, ShieldCheck, Trophy, ArrowRight, Copy, CheckCircle2, 
 import { useApp } from '../context/AppContext';
 
 export const PromotionsView: React.FC = () => {
-  const { setDepositModalOpen, setAuthModalOpen, currentUser } = useApp();
+  const { setDepositModalOpen, setAuthModalOpen, setBonus500ModalOpen, currentUser } = useApp();
   const [copied, setCopied] = useState(false);
 
   const referralCode = currentUser?.id || 'GUEST';
@@ -138,11 +138,14 @@ export const PromotionsView: React.FC = () => {
 
             {p.isReferral ? (
               <button
-                onClick={handleCopyLink}
+                onClick={() => {
+                  if (!currentUser) setAuthModalOpen(true);
+                  else setBonus500ModalOpen(true);
+                }}
                 className="w-full bg-gradient-to-r from-amber-400 to-yellow-500 hover:from-amber-300 hover:to-yellow-400 text-slate-950 font-black text-xs py-2.5 rounded-xl shadow flex items-center justify-center gap-2 cursor-pointer transition-transform hover:scale-[1.02]"
               >
-                <Share2 className="w-4 h-4" />
-                <span>{copied ? 'Link Copied!' : 'Copy Referral Link & Share'}</span>
+                <Gift className="w-4 h-4" />
+                <span>টাস্ক পূরণ ও ৳500 বোনাস ক্লেম করুন</span>
               </button>
             ) : (
               <button

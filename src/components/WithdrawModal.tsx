@@ -57,10 +57,10 @@ export const WithdrawModal: React.FC = () => {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/80 backdrop-blur-md">
-      <div className="relative w-full max-w-md bg-slate-900 border border-slate-700/80 rounded-2xl shadow-2xl overflow-hidden flex flex-col">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/85 backdrop-blur-md overflow-y-auto">
+      <div className="relative w-full max-w-md bg-slate-900 border border-slate-700/80 rounded-2xl shadow-2xl overflow-hidden flex flex-col my-auto max-h-[90vh]">
         {/* Header */}
-        <div className="bg-slate-950 px-4 py-3.5 border-b border-slate-800 flex items-center justify-between">
+        <div className="bg-slate-950 px-4 py-3.5 border-b border-slate-800 flex items-center justify-between shrink-0">
           <div className="flex items-center gap-2">
             <ArrowUpCircle className="w-5 h-5 text-cyan-400" />
             <h2 className="font-extrabold text-base text-slate-100">Withdraw Funds (ক্যাশ আউট)</h2>
@@ -74,7 +74,7 @@ export const WithdrawModal: React.FC = () => {
         </div>
 
         {/* Body Form */}
-        <form onSubmit={handleSubmit} className="p-5 space-y-4 bg-[#12141a]">
+        <form onSubmit={handleSubmit} className="p-5 space-y-4 bg-[#12141a] overflow-y-auto flex-1">
           <div className="bg-slate-950 p-3 rounded-xl border border-slate-800 flex items-center justify-between">
             <span className="text-xs text-slate-400 font-medium">উপলব্ধ ব্যালেন্স (Balance):</span>
             <span className="text-sm font-black text-emerald-400">

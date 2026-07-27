@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
+import { uploadCloudSettings, fetchCloudSettings, listenToLocalBroadcast } from '../lib/cloudSync';
 import {
   User,
   DepositRequest,
@@ -44,6 +45,8 @@ interface AppContextType {
   updateSystemSettings: (settings: Partial<AdminSystemSettings>) => void;
   
   // UI modals
+  bonus500ModalOpen: boolean;
+  setBonus500ModalOpen: (open: boolean) => void;
   depositModalOpen: boolean;
   setDepositModalOpen: (open: boolean) => void;
   withdrawModalOpen: boolean;
@@ -272,6 +275,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   });
 
   // UI state
+  const [bonus500ModalOpen, setBonus500ModalOpen] = useState(false);
   const [depositModalOpen, setDepositModalOpen] = useState(false);
   const [withdrawModalOpen, setWithdrawModalOpen] = useState(false);
   const [authModalOpen, setAuthModalOpen] = useState(false);
@@ -279,9 +283,39 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [comingSoonModalGame, setComingSoonModalGame] = useState<any | null>(null);
   const [activeTab, setActiveTab] = useState<'home' | 'promo' | 'deposit' | 'agent' | 'mine' | 'admin'>('home');
 
-  // Sync state to localStorage
+  // Initial Cloud Settings Sync across Vercel & devices
+  useEffect(() => {
+    fetchCloudSettings().then((cloudData) => {
+      if (cloudData) {
+        if (cloudData.paymentNumbers) setPaymentNumbers(cloudData.paymentNumbers);
+        if (cloudData.systemSettings) setSystemSettings(cloudData.systemSettings);
+        if (cloudData.users && Array.isArray(cloudData.users) && cloudData.users.length > 0) {
+          setUsers(cloudData.users);
+        }
+        if (cloudData.deposits && Array.isArray(cloudData.deposits)) {
+          setDeposits(cloudData.deposits);
+        }
+        if (cloudData.withdrawals && Array.isArray(cloudData.withdrawals)) {
+          setWithdrawals(cloudData.withdrawals);
+        }
+      }
+    });
+
+    const unsubscribe = listenToLocalBroadcast((data) => {
+      if (data.paymentNumbers) setPaymentNumbers(data.paymentNumbers);
+      if (data.systemSettings) setSystemSettings(data.systemSettings);
+      if (data.users && Array.isArray(data.users)) setUsers(data.users);
+      if (data.deposits && Array.isArray(data.deposits)) setDeposits(data.deposits);
+      if (data.withdrawals && Array.isArray(data.withdrawals)) setWithdrawals(data.withdrawals);
+    });
+
+    return () => unsubscribe();
+  }, []);
+
+  // Sync state to localStorage & Cloud Sync
   useEffect(() => {
     localStorage.setItem('silversbet_users_v2', JSON.stringify(users));
+    uploadCloudSettings({ users, deposits, withdrawals, paymentNumbers, systemSettings });
   }, [users]);
 
   useEffect(() => {
@@ -294,18 +328,22 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   useEffect(() => {
     localStorage.setItem('silversbet_deposits_v2', JSON.stringify(deposits));
+    uploadCloudSettings({ users, deposits, withdrawals, paymentNumbers, systemSettings });
   }, [deposits]);
 
   useEffect(() => {
     localStorage.setItem('silversbet_withdrawals_v2', JSON.stringify(withdrawals));
+    uploadCloudSettings({ users, deposits, withdrawals, paymentNumbers, systemSettings });
   }, [withdrawals]);
 
   useEffect(() => {
     localStorage.setItem('silversbet_payment_numbers_v2', JSON.stringify(paymentNumbers));
+    uploadCloudSettings({ users, deposits, withdrawals, paymentNumbers, systemSettings });
   }, [paymentNumbers]);
 
   useEffect(() => {
     localStorage.setItem('silversbet_system_settings', JSON.stringify(systemSettings));
+    uploadCloudSettings({ users, deposits, withdrawals, paymentNumbers, systemSettings });
   }, [systemSettings]);
 
   // Sync currentUser with users state if banned or balance changes
@@ -868,11 +906,19 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   };
 
   const updatePaymentNumbers = (numbers: Partial<PaymentNumberSetting>) => {
-    setPaymentNumbers(prev => ({ ...prev, ...numbers }));
+    setPaymentNumbers(prev => {
+      const updated = { ...prev, ...numbers };
+      uploadCloudSettings({ paymentNumbers: updated, systemSettings });
+      return updated;
+    });
   };
 
   const updateSystemSettings = (settings: Partial<AdminSystemSettings>) => {
-    setSystemSettings(prev => ({ ...prev, ...settings }));
+    setSystemSettings(prev => {
+      const updated = { ...prev, ...settings };
+      uploadCloudSettings({ paymentNumbers, systemSettings: updated });
+      return updated;
+    });
   };
 
   return (
@@ -904,6 +950,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         updateUserTurnover,
         updatePaymentNumbers,
         updateSystemSettings,
+        bonus500ModalOpen,
+        setBonus500ModalOpen,
         depositModalOpen,
         setDepositModalOpen,
         withdrawModalOpen,

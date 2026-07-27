@@ -12,6 +12,7 @@ import { AuthModal } from './components/AuthModal';
 import { PlayableGameModal } from './components/PlayableGameModal';
 import { ComingSoonModal } from './components/ComingSoonModal';
 import { SupportModal } from './components/SupportModal';
+import { Bonus500Modal } from './components/Bonus500Modal';
 import { AdminPanel } from './components/AdminPanel';
 import { MineView } from './components/MineView';
 import { PromotionsView } from './components/PromotionsView';
@@ -21,9 +22,21 @@ import { Game } from './types';
 import { ShieldAlert, AlertOctagon } from 'lucide-react';
 
 const MainContent: React.FC = () => {
-  const { activeTab, currentUser } = useApp();
+  const { activeTab, currentUser, bonus500ModalOpen, setBonus500ModalOpen } = useApp();
   const [selectedCategory, setSelectedCategory] = useState<Game['category']>('hot');
   const [activePlayGame, setActivePlayGame] = useState<Game | null>(null);
+
+  // Auto pop-up ৳500 Bonus modal on initial site visit
+  React.useEffect(() => {
+    const hasSeenWelcome = sessionStorage.getItem('silversbet_welcome_seen_v2');
+    if (!hasSeenWelcome) {
+      const timer = setTimeout(() => {
+        setBonus500ModalOpen(true);
+        sessionStorage.setItem('silversbet_welcome_seen_v2', 'true');
+      }, 700);
+      return () => clearTimeout(timer);
+    }
+  }, [setBonus500ModalOpen]);
 
   return (
     <div className="min-h-screen bg-silver-dark text-slate-100 flex flex-col font-sans pb-20 selection:bg-cyan-500 selection:text-slate-950">
@@ -64,7 +77,18 @@ const MainContent: React.FC = () => {
         {activeTab === 'admin' && <AdminPanel />}
       </main>
 
+      {/* Floating 500 Bonus Trigger Badge */}
+      <button
+        onClick={() => setBonus500ModalOpen(true)}
+        className="fixed bottom-20 right-4 z-40 bg-gradient-to-r from-amber-500 to-yellow-400 text-slate-950 font-black text-xs px-3.5 py-2.5 rounded-full shadow-2xl border border-yellow-300 flex items-center gap-1.5 animate-bounce active:scale-95 cursor-pointer"
+        id="floating-bonus-btn"
+      >
+        <span className="text-base">🎁</span>
+        <span>৳500 BONUS</span>
+      </button>
+
       {/* Global Modals */}
+      <Bonus500Modal isOpen={bonus500ModalOpen} onClose={() => setBonus500ModalOpen(false)} />
       <DepositModal />
       <WithdrawModal />
       <AuthModal />

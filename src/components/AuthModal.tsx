@@ -30,6 +30,13 @@ export const AuthModal: React.FC = () => {
       setLoginPass('');
     } else {
       setErrorMsg(res.message);
+      // Auto redirect to register tab if user doesn't exist
+      if (res.message.toLowerCase().includes('not found') || res.message.includes('পাওয়া যায়নি')) {
+        setTimeout(() => {
+          setTab('register');
+          setErrorMsg('একাউন্ট পাওয়া যায়নি! অনুগ্রহ করে আগে সঠিক তথ্য দিয়ে রেজিস্ট্রেশন করুন।');
+        }, 900);
+      }
     }
   };
 
@@ -67,10 +74,10 @@ export const AuthModal: React.FC = () => {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/80 backdrop-blur-md">
-      <div className="relative w-full max-w-md bg-slate-900 border border-slate-700/80 rounded-2xl shadow-2xl overflow-hidden flex flex-col">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/85 backdrop-blur-md overflow-y-auto">
+      <div className="relative w-full max-w-md bg-slate-900 border border-slate-700/80 rounded-2xl shadow-2xl overflow-hidden flex flex-col my-auto max-h-[90vh]">
         {/* Header Tabs */}
-        <div className="bg-slate-950 px-4 py-3 border-b border-slate-800 flex items-center justify-between">
+        <div className="bg-slate-950 px-4 py-3 border-b border-slate-800 flex items-center justify-between shrink-0">
           <div className="flex items-center gap-1 bg-slate-900 p-1 rounded-xl border border-slate-800">
             <button
               onClick={() => { setTab('login'); setErrorMsg(null); }}
@@ -105,7 +112,7 @@ export const AuthModal: React.FC = () => {
         </div>
 
         {/* Modal Form */}
-        <div className="p-5 sm:p-6 bg-[#12141a] space-y-4">
+        <div className="p-5 sm:p-6 bg-[#12141a] space-y-4 overflow-y-auto flex-1">
           {errorMsg && (
             <div className="bg-rose-950/90 border border-rose-500/50 p-3 rounded-xl flex items-center gap-2 text-rose-200 text-xs font-semibold">
               <AlertCircle className="w-4 h-4 text-rose-400 shrink-0" />
@@ -158,6 +165,22 @@ export const AuthModal: React.FC = () => {
               >
                 SIGN IN
               </button>
+
+              <div className="pt-2 text-center border-t border-slate-800">
+                <p className="text-xs text-slate-400 mb-2">একাউন্ট নেই? রেজিস্ট্রেশন করে জিতে নিন ৳৫০০ বোনাস!</p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setTab('register');
+                    setErrorMsg(null);
+                  }}
+                  className="w-full bg-slate-800 hover:bg-slate-700 text-amber-400 font-bold text-xs py-2.5 rounded-xl border border-amber-500/30 transition-all cursor-pointer flex items-center justify-center gap-1.5"
+                  id="switch-to-register-btn"
+                >
+                  <Gift className="w-4 h-4 text-amber-400" />
+                  <span>নতুন একাউন্ট রেজিস্ট্রেশন করুন (REGISTER)</span>
+                </button>
+              </div>
             </form>
           ) : (
             <form onSubmit={handleRegisterSubmit} className="space-y-4">

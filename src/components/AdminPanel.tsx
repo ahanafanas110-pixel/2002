@@ -685,10 +685,10 @@ export const AdminPanel: React.FC = () => {
                 <thead className="bg-slate-950 text-slate-400 uppercase font-mono text-[10px]">
                   <tr>
                     <th className="p-3">User ID</th>
-                    <th className="p-3">Username &amp; Phone</th>
-                    <th className="p-3">Type / Wallet</th>
+                    <th className="p-3">Username / Phone / Pass</th>
+                    <th className="p-3">Bound Wallet</th>
                     <th className="p-3">Balance</th>
-                    <th className="p-3">Turnover Req / Done</th>
+                    <th className="p-3">Turnover (Req / Done)</th>
                     <th className="p-3">Status</th>
                     <th className="p-3 text-right">Actions</th>
                   </tr>
@@ -711,19 +711,31 @@ export const AdminPanel: React.FC = () => {
                               <span className="bg-amber-500/20 border border-amber-500/50 text-amber-300 text-[9px] font-black px-1.5 py-0.2 rounded">DEMO</span>
                             )}
                           </div>
-                          <div className="text-[10px] text-amber-300 font-mono">{usr.phone || 'No phone'}</div>
+                          <div className="text-[10px] text-amber-300 font-mono">📱 {usr.phone || 'No phone'}</div>
+                          <div className="text-[10px] text-slate-400 font-mono">🔑 Pass: <span className="text-white bg-slate-950 px-1 rounded border border-slate-800">{usr.password || '123456'}</span></div>
                         </td>
                         <td className="p-3">
                           {usr.boundWallet ? (
-                            <span className="text-[10px] font-mono text-emerald-300 bg-emerald-950/80 border border-emerald-700/60 px-2 py-0.5 rounded">
+                            <span className="text-[10px] font-mono text-emerald-300 bg-emerald-950/80 border border-emerald-700/60 px-2 py-0.5 rounded block w-fit">
                               {usr.boundWallet.method}: {usr.boundWallet.number}
                             </span>
                           ) : (
                             <span className="text-[10px] text-slate-500 italic">Not bound</span>
                           )}
                         </td>
-                        <td className="p-3 font-bold text-slate-100">
-                          {currencySign}{usr.balance.toLocaleString()}
+                        <td className="p-3">
+                          <div className="font-black text-emerald-400 text-sm">
+                            {currencySign}{usr.balance.toLocaleString()}
+                          </div>
+                          <button
+                            onClick={() => {
+                              setCreditTargetUserId(usr.id);
+                              setManualCreditModal(true);
+                            }}
+                            className="text-[9px] text-cyan-400 hover:underline mt-0.5 font-bold cursor-pointer"
+                          >
+                            💰 Add/Subtract Balance
+                          </button>
                         </td>
                         <td className="p-3">
                           <div className="text-[11px] font-bold text-slate-200">
@@ -732,21 +744,32 @@ export const AdminPanel: React.FC = () => {
                           <div className="text-[10px] text-slate-400">
                             Done: <span className="text-emerald-400">{currencySign}{(usr.turnoverCompleted || 0).toLocaleString()}</span>
                           </div>
-                          <button
-                            onClick={() => {
-                              const newReq = prompt(`Enter new required turnover for ${usr.username}:`, String(usr.turnoverRequired || 500));
-                              if (newReq !== null) {
-                                const val = parseInt(newReq, 10);
-                                if (!isNaN(val)) {
-                                  updateUserTurnover(usr.id, val);
-                                  alert(`Turnover requirement updated to ৳${val}`);
+                          <div className="flex items-center gap-2 mt-1">
+                            <button
+                              onClick={() => {
+                                const newReq = prompt(`Enter new required turnover for ${usr.username}:`, String(usr.turnoverRequired || 500));
+                                if (newReq !== null) {
+                                  const val = parseInt(newReq, 10);
+                                  if (!isNaN(val)) {
+                                    updateUserTurnover(usr.id, val);
+                                    alert(`Turnover requirement updated to ৳${val}`);
+                                  }
                                 }
-                              }
-                            }}
-                            className="text-[9px] text-cyan-400 hover:underline mt-0.5 block font-bold"
-                          >
-                            ✏️ Edit Turnover
-                          </button>
+                              }}
+                              className="text-[9px] text-cyan-400 hover:underline font-bold cursor-pointer"
+                            >
+                              ✏️ Edit Turnover
+                            </button>
+                            <button
+                              onClick={() => {
+                                updateUserTurnover(usr.id, 0);
+                                alert(`Turnover requirement cleared for ${usr.username}`);
+                              }}
+                              className="text-[9px] text-rose-400 hover:underline font-bold cursor-pointer"
+                            >
+                              ❌ Clear
+                            </button>
+                          </div>
                         </td>
                         <td className="p-3">
                           {usr.isBanned ? (
