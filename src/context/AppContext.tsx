@@ -234,11 +234,17 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [currentUser, setCurrentUser] = useState<User | null>(() => {
     const saved = localStorage.getItem('silversbet_current_user_v2');
     if (saved) {
-      const parsed = JSON.parse(saved);
-      const latest = users.find(u => u.id === parsed.id || u.username === parsed.username);
-      return latest || parsed;
+      try {
+        const parsed = JSON.parse(saved);
+        if (parsed) {
+          const latest = DEFAULT_USERS.find(u => u.id === parsed.id || u.username === parsed.username);
+          return latest || parsed;
+        }
+      } catch (e) {
+        console.error(e);
+      }
     }
-    return DEFAULT_USERS[1]; 
+    return null; // Default to null (Guest) for all new visitors
   });
 
   const [selectedCurrency, setSelectedCurrency] = useState<Currency>('BDT');
