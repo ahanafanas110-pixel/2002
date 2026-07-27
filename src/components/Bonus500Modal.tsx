@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Gift, X, Users, Wallet, CheckCircle2, Copy, Sparkles, AlertCircle, ArrowRight, UserPlus } from 'lucide-react';
+import { Gift, X, Users, Wallet, CheckCircle2, Copy, Award, AlertCircle, ArrowRight, UserPlus, Trophy } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 
 export const Bonus500Modal: React.FC<{ isOpen: boolean; onClose: () => void }> = ({ isOpen, onClose }) => {
@@ -81,7 +81,7 @@ export const Bonus500Modal: React.FC<{ isOpen: boolean; onClose: () => void }> =
           {/* Guest Greeting Banner */}
           {isGuest ? (
             <div className="bg-gradient-to-br from-amber-950/80 via-slate-900 to-amber-900/60 border border-amber-500/40 p-4 rounded-xl text-center space-y-3">
-              <Sparkles className="w-8 h-8 text-amber-400 mx-auto animate-bounce" />
+              <Trophy className="w-8 h-8 text-amber-400 mx-auto animate-bounce" />
               <h3 className="text-base font-black text-amber-300">
                 🎉 এখনই রেজিস্ট্রেশন করে জিতে নিন ৳৫০০!
               </h3>
@@ -111,7 +111,7 @@ export const Bonus500Modal: React.FC<{ isOpen: boolean; onClose: () => void }> =
             </div>
           ) : (
             <div className="bg-amber-950/40 border border-amber-500/30 p-3 rounded-xl text-xs text-amber-200 flex items-center gap-2">
-              <Sparkles className="w-5 h-5 text-amber-400 shrink-0" />
+              <Award className="w-5 h-5 text-amber-400 shrink-0" />
               <span>
                 নিচের ২টি টাস্ক সম্পন্ন করলেই সাথে সাথে আপনার ওয়ালেটে <strong>৳৫০০ টাকা</strong> জমা হবে!
               </span>
@@ -269,7 +269,7 @@ export const Bonus500Modal: React.FC<{ isOpen: boolean; onClose: () => void }> =
                   }}
                   className="w-full bg-gradient-to-r from-emerald-400 via-teal-400 to-cyan-400 hover:from-emerald-300 text-slate-950 font-black text-sm py-3.5 rounded-xl shadow-xl flex items-center justify-center gap-2 animate-pulse cursor-pointer"
                 >
-                  <Sparkles className="w-5 h-5 text-slate-950" />
+                  <Gift className="w-5 h-5 text-slate-950" />
                   <span>CLAIM ৳500 CASH BONUS NOW</span>
                 </button>
               ) : (

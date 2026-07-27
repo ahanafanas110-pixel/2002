@@ -46,6 +46,7 @@ export const AdminPanel: React.FC = () => {
   // Demo Account Form States
   const [demoUsername, setDemoUsername] = useState('');
   const [demoPhone, setDemoPhone] = useState('');
+  const [demoPassword, setDemoPassword] = useState('123456');
   const [demoBalance, setDemoBalance] = useState<number>(10000);
   
   // Search & Filter States
@@ -591,7 +592,7 @@ export const AdminPanel: React.FC = () => {
               <span>Create Demo Account with Available Balance</span>
             </h3>
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
               <div>
                 <label className="text-[10px] font-bold text-slate-400 block mb-1">Demo Username</label>
                 <input
@@ -604,7 +605,7 @@ export const AdminPanel: React.FC = () => {
               </div>
 
               <div>
-                <label className="text-[10px] font-bold text-slate-400 block mb-1">Phone Number</label>
+                <label className="text-[10px] font-bold text-slate-400 block mb-1">Phone Number (Login ID)</label>
                 <input
                   type="text"
                   placeholder="e.g. 01700112233"
@@ -615,7 +616,18 @@ export const AdminPanel: React.FC = () => {
               </div>
 
               <div>
-                <label className="text-[10px] font-bold text-slate-400 block mb-1">Available Demo Balance ({currencySign})</label>
+                <label className="text-[10px] font-bold text-slate-400 block mb-1">Demo Password</label>
+                <input
+                  type="text"
+                  placeholder="e.g. 123456"
+                  value={demoPassword}
+                  onChange={(e) => setDemoPassword(e.target.value)}
+                  className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-cyan-500"
+                />
+              </div>
+
+              <div>
+                <label className="text-[10px] font-bold text-slate-400 block mb-1">Available Balance ({currencySign})</label>
                 <input
                   type="number"
                   value={demoBalance}
@@ -628,20 +640,21 @@ export const AdminPanel: React.FC = () => {
             <button
               onClick={() => {
                 if (!demoUsername.trim() || !demoPhone.trim()) {
-                  alert('Please enter Demo Username and Phone!');
+                  alert('Please enter Demo Username and Phone Number!');
                   return;
                 }
-                const res = createDemoUser(demoUsername, demoPhone, demoBalance);
+                const res = createDemoUser(demoUsername, demoPhone, demoPassword, demoBalance);
                 if (res.success) {
                   alert(res.message);
                   setDemoUsername('');
                   setDemoPhone('');
+                  setDemoPassword('123456');
                   setDemoBalance(10000);
                 } else {
                   alert(res.message);
                 }
               }}
-              className="px-5 py-2.5 bg-gradient-to-r from-amber-500 to-yellow-500 hover:from-amber-400 hover:to-yellow-400 text-slate-950 font-extrabold text-xs rounded-xl transition-all shadow-md flex items-center gap-1.5"
+              className="px-5 py-2.5 bg-gradient-to-r from-amber-500 to-yellow-500 hover:from-amber-400 hover:to-yellow-400 text-slate-950 font-extrabold text-xs rounded-xl transition-all shadow-md flex items-center gap-1.5 cursor-pointer"
               id="create-demo-user-btn"
             >
               <PlusCircle className="w-4 h-4" />

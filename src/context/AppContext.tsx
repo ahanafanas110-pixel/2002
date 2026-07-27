@@ -39,7 +39,7 @@ interface AppContextType {
   approveWithdrawal: (withdrawalId: string) => void;
   rejectWithdrawal: (withdrawalId: string, note?: string) => void;
   manualCreditUser: (userId: string, amount: number, note: string) => void;
-  createDemoUser: (username: string, phone: string, initialBalance: number) => { success: boolean; message: string; user?: User };
+  createDemoUser: (username: string, phone: string, password: string, initialBalance: number) => { success: boolean; message: string; user?: User };
   updateUserTurnover: (userId: string, turnoverRequired: number, turnoverCompleted?: number) => void;
   updatePaymentNumbers: (numbers: Partial<PaymentNumberSetting>) => void;
   updateSystemSettings: (settings: Partial<AdminSystemSettings>) => void;
@@ -774,9 +774,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     );
   };
 
-  const createDemoUser = (username: string, phone: string, initialBalance: number) => {
+  const createDemoUser = (username: string, phone: string, password: string, initialBalance: number) => {
     const cleanUsername = username.trim();
     const cleanPhone = phone.trim();
+    const cleanPassword = password ? password.trim() : '123456';
 
     if (!cleanUsername || !cleanPhone) {
       return { success: false, message: 'Username and Phone number are required for Demo account!' };
@@ -785,8 +786,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     const demoId = `DEMO-${Math.floor(1000 + Math.random() * 9000)}`;
     const newDemoUser: User = {
       id: demoId,
-      username: cleanUsername + '_demo',
+      username: cleanUsername,
       phone: cleanPhone,
+      password: cleanPassword,
       balance: initialBalance || 10000,
       vipLevel: 1,
       role: 'user',
@@ -806,7 +808,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setUsers(prev => [newDemoUser, ...prev]);
     return {
       success: true,
-      message: `Demo account created successfully! ID: ${demoId} with Balance ৳${initialBalance}`,
+      message: `Demo account created successfully!\n\nLogin ID/Phone: ${cleanPhone}\nUsername: ${cleanUsername}\nPassword: ${cleanPassword}\nBalance: ৳${initialBalance}`,
       user: newDemoUser
     };
   };

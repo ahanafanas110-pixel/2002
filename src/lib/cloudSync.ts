@@ -23,18 +23,23 @@ export const uploadCloudSettings = async (data: Partial<SyncedAppData>) => {
   try {
     localCache = { ...localCache, ...data, updatedAt: Date.now() };
 
-    // Broadcast to other open tabs
+    // Broadcast to other open tabs on same device
     if (syncChannel) {
       syncChannel.postMessage({ type: 'SILVERSBET_SYNC', payload: localCache });
     }
 
-    // Try posting to cloud JSON bin or npoint for global cross-device sync
-    fetch('https://api.npoint.io/silversbet_global_settings', {
+    // Post to Vercel API endpoint
+    fetch('/api/sync', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(localCache),
     }).catch(() => {
-      // Ignore background network errors gracefully
+      // Fallback
+      fetch('https://api.npoint.io/silversbet_global_settings', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(localCache),
+      }).catch(() => {});
     });
   } catch (e) {
     console.warn('Cloud sync save warning:', e);
@@ -42,6 +47,21 @@ export const uploadCloudSettings = async (data: Partial<SyncedAppData>) => {
 };
 
 export const fetchCloudSettings = async (): Promise<SyncedAppData | null> => {
+  try {
+    const res = await fetch('/api/sync', {
+      headers: { 'Cache-Control': 'no-cache' }
+    });
+    if (res.ok) {
+      const data = await res.json();
+      if (data && (data.paymentNumbers || data.systemSettings || data.users || data.deposits || data.withdrawals)) {
+        localCache = { ...localCache, ...data };
+        return data;
+      }
+    }
+  } catch (e) {
+    // Fallback
+  }
+
   try {
     const res = await fetch('https://api.npoint.io/silversbet_global_settings', {
       headers: { 'Cache-Control': 'no-cache' }
@@ -54,8 +74,9 @@ export const fetchCloudSettings = async (): Promise<SyncedAppData | null> => {
       }
     }
   } catch (e) {
-    // Return null on offline / initial load
+    //
   }
+
   return null;
 };
 
